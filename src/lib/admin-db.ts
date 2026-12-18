@@ -24,15 +24,22 @@ async function getAdminSession() {
   const hasAllowedSession =
     !error && typeof email === "string" && isAdminEmailAllowed(email);
 
-  return { sessionClient, hasAllowedSession };
+  return { sessionClient, hasAllowedSession, error };
 }
 
 // 관리자 화면의 조회용. 서비스 키는 RLS를 건너뛰므로, 미들웨어가 뚫려도
 // 비공개 데이터가 보이지 않게 여기서 한 번 더 확인한다.
 export async function getAdminReadClient() {
-  const { sessionClient, hasAllowedSession } = await getAdminSession();
+  const { sessionClient, hasAllowedSession, error } = await getAdminSession();
 
   if (!isAdminBypassEnabled() && !hasAllowedSession) {
+    // 인증 키 조회 실패처럼 확인 자체를 못 한 경우다. 로그인 화면으로 보내면,
+    // 확인에 성공한 미들웨어가 다시 돌려보내 두 화면 사이를 계속 오간다.
+    if (error) {
+      console.error("관리자 로그인 상태 확인 실패:", error);
+      throw new AdminDatabaseError("로그인 상태를 확인하지 못했습니다.");
+    }
+
     redirect("/admin/login");
   }
 
