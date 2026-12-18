@@ -45,6 +45,23 @@ export async function updateSession(request: NextRequest) {
     ? { email: typeof data.claims.email === "string" ? data.claims.email : null }
     : null;
 
+  // 이동 응답을 만들 때는 그때까지 `response`에 쌓인 쿠키(토큰 갱신, 로그아웃
+  // 시 삭제)를 옮겨 담는다. 이동 응답을 먼저 만들어 `response`에 넣어 두면,
+  // 뒤이은 signOut이 setAll을 부르면서 `response`를 "통과" 응답으로 바꿔 버린다.
+  const redirectTo = (url: URL) => {
+    const redirect = NextResponse.redirect(url);
+    response.cookies
+      .getAll()
+      .forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  };
+
+  const rejectNotAllowed = async (url: URL) => {
+    url.searchParams.set("error_description", "허용된 관리자 계정이 아닙니다.");
+    await supabase.auth.signOut();
+    return redirectTo(url);
+  };
+
   const path = request.nextUrl.pathname;
   const isAdminRoute = path.startsWith("/admin");
   const isAdminLoginRoute = path === "/admin/login";
@@ -52,8 +69,9 @@ export async function updateSession(request: NextRequest) {
   if (isAdminRoute && !isAdminLoginRoute && !user) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/admin/login";
+    redirectUrl.search = "";
     redirectUrl.searchParams.set("next", path);
-    return NextResponse.redirect(redirectUrl);
+    return redirectTo(redirectUrl);
   }
 
   if (
@@ -65,30 +83,17 @@ export async function updateSession(request: NextRequest) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/admin/login";
     redirectUrl.search = "";
-    redirectUrl.searchParams.set(
-      "error_description",
-      "허용된 관리자 계정이 아닙니다."
-    );
-    response = NextResponse.redirect(redirectUrl);
-    await supabase.auth.signOut();
-    return response;
+    return rejectNotAllowed(redirectUrl);
   }
 
   if (isAdminLoginRoute && user) {
     if (!isAdminEmailAllowed(user.email)) {
-      const redirectUrl = request.nextUrl.clone();
-      redirectUrl.searchParams.set(
-        "error_description",
-        "허용된 관리자 계정이 아닙니다."
-      );
-      response = NextResponse.redirect(redirectUrl);
-      await supabase.auth.signOut();
-      return response;
+      return rejectNotAllowed(request.nextUrl.clone());
     }
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = "/admin/home";
     redirectUrl.search = "";
-    return NextResponse.redirect(redirectUrl);
+    return redirectTo(redirectUrl);
   }
 
   return response;
