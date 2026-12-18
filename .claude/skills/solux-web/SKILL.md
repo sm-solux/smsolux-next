@@ -83,7 +83,7 @@ API를 쓴다.
 ## 검증
 
 ```bash
-npm run verify      # 타입 검사 → 린트 → 빌드
+npm run verify      # 타입 검사 → 린트 → 테스트 → 빌드
 npm run verify:ui   # 개발 서버를 띄운 상태에서 실행
 ```
 
@@ -93,8 +93,8 @@ npm run verify:ui   # 개발 서버를 띄운 상태에서 실행
 새로 발견한 종류의 버그가 있으면 `scripts/verify-ui.mjs`의 검사 항목에 추가해
 다음부터는 사람이 다시 찾지 않게 한다.
 
-같은 검사가 `.github/workflows/ci.yml`에서 push와 PR마다 돈다. 타입 검사와
-린트는 항상 돌고, 빌드와 UI 검증은 Supabase 비밀값이 설정된 저장소에서만
+같은 검사가 `.github/workflows/ci.yml`에서 push와 PR마다 돈다. 타입 검사, 린트,
+테스트는 항상 돌고, 빌드와 UI 검증은 Supabase 비밀값이 설정된 저장소에서만
 돈다.
 
 ## 커밋

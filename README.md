@@ -103,7 +103,7 @@ npm run dev
 npm run verify
 ```
 
-타입 검사 → 린트 → 빌드를 차례로 돌립니다.
+타입 검사 → 린트 → 테스트 → 빌드를 차례로 돌립니다. 테스트만 돌리려면 `npm test`.
 
 ```bash
 npm run verify:ui
@@ -118,7 +118,7 @@ npm run verify:ui
 
 다른 주소를 검사하려면 `node scripts/verify-ui.mjs --base-url http://localhost:3123`처럼 실행합니다.
 
-같은 검사가 GitHub Actions(`.github/workflows/ci.yml`)에서 push와 PR마다 돕니다. 타입 검사와 린트는 항상 돌고, 빌드와 UI 검사는 저장소에 Supabase 비밀값이 설정된 경우에만 돕니다.
+같은 검사가 GitHub Actions(`.github/workflows/ci.yml`)에서 push와 PR마다 돕니다. 타입 검사, 린트, 테스트는 항상 돌고, 빌드와 UI 검사는 저장소에 Supabase 비밀값이 설정된 경우에만 돕니다.
 
 ## 프로젝트 구조
 
@@ -185,7 +185,9 @@ smsolux-next/
 
 1. `/admin/login`에서 Google로 로그인 → Supabase를 거쳐 `/auth/callback`으로 돌아옵니다.
 2. `middleware.ts`가 `/admin` 요청마다 로그인 토큰을 검증하고, `ADMIN_ALLOWED_EMAILS`에 있는 계정인지 확인합니다.
-3. 서버 액션도 저장·삭제 전에 같은 확인을 한 번 더 합니다. 서버 액션은 미들웨어를 거치지 않고 직접 호출될 수 있기 때문입니다.
+3. 서버도 같은 확인을 한 번 더 합니다. 관리자 화면의 조회(`getAdminReadClient`)와 저장·삭제(`requireAdminDatabase`) 모두 해당합니다. 서버 액션은 미들웨어를 거치지 않고 직접 호출될 수 있고, 조회는 RLS를 건너뛰는 서비스 키를 쓰기 때문입니다.
+
+세 경우(비로그인, 허용되지 않은 계정, 허용된 계정)는 `src/lib/*.test.ts`에서 테스트합니다. 미들웨어 테스트는 실제 `@supabase/ssr` 클라이언트에 가짜 인증 서버만 붙여서, 로그아웃이 쿠키를 다시 쓰는 라이브러리 동작까지 함께 확인합니다.
 
 토큰 검증은 `getClaims()`로 서버 안에서 끝납니다. Supabase 인증 서버까지 다녀오지 않습니다.
 

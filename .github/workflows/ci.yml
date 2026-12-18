@@ -17,7 +17,7 @@ permissions:
 jobs:
   # 타입과 린트는 비밀값 없이 돌아간다. 포크 PR에서도 항상 실행된다.
   static:
-    name: 타입 검사 · 린트
+    name: 타입 검사 · 린트 · 테스트
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +28,7 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      - run: npm test
 
   # 빌드와 UI 회귀는 Supabase 값이 있어야 의미가 있다.
   # 비밀값이 없는 저장소(포크 등)에서는 실패 대신 건너뛴다.
