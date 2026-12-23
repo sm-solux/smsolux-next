@@ -25,7 +25,7 @@
 
 ## 시작하기
 
-Node.js 22와 Supabase 프로젝트가 필요합니다.
+Node.js 22가 필요합니다.
 
 ```bash
 git clone https://github.com/sm-solux/smsolux-next.git
@@ -33,14 +33,7 @@ cd smsolux-next
 npm install
 ```
 
-프로젝트 루트에 `.env.local`을 만들고 값을 채웁니다. 이 파일은 커밋하지 않습니다.
-
-```bash
-NEXT_PUBLIC_SUPABASE_URL=       # Supabase 프로젝트 주소
-NEXT_PUBLIC_SUPABASE_ANON_KEY=  # Supabase 공개 키
-ADMIN_ALLOWED_EMAILS=           # 관리자 계정 (여러 개면 쉼표로 구분)
-SUPABASE_SERVICE_ROLE_KEY=      # 서버 전용 비밀 키
-```
+실행에 필요한 환경 변수는 운영진에게 받아 프로젝트 루트의 `.env.local`에 넣습니다. 이 파일은 커밋하지 않습니다.
 
 ```bash
 npm run dev
