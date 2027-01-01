@@ -10,10 +10,6 @@ import { supabase } from "@/lib/supabase";
  */
 export const SITE_SETTINGS_CACHE_TAG = "site-settings";
 
-export const SITE_SETTING_KEYS = {
-  kakaoOpenChatUrl: "kakao_open_chat_url",
-} as const;
-
 export type SiteSettings = Record<string, string>;
 
 const readSiteSettings = unstable_cache(
