@@ -2,7 +2,7 @@
 
 import React from "react";
 import { FOOTER_LINKS } from "@/lib/site-content";
-import { SITE_SETTING_KEYS } from "@/lib/site-settings";
+import { SITE_SETTING_KEYS } from "@/lib/site-setting-keys";
 import { LucideIcon, Mail, Instagram, Github, Linkedin, MessageCircle, Link as LinkIcon } from "lucide-react";
 import Link from "next/link";
 
