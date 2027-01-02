@@ -37,32 +37,23 @@ export default function ActivitiesClient({ initialActivities }: ActivitiesClient
         <main className="min-h-screen bg-[#0F1012] text-white selection:bg-[#8CE0F4]/30 overflow-x-hidden">
             <div className="relative z-10 container mx-auto max-w-7xl px-6 pt-32 pb-20 md:px-10">
                 <div className="mb-24 space-y-6 text-center md:text-left">
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
-                        className="text-4xl md:text-5xl font-black text-white mb-3 leading-tight tracking-tight items-center"
-                    >
+                    <h1 className="animate-rise text-4xl md:text-5xl font-black text-white mb-3 leading-tight tracking-tight items-center">
                         Life at{" "}
                         <span className="text-transparent bg-clip-text bg-primary">
                             SOLUX
                         </span>
-                    </motion.h1>
+                    </h1>
                     <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-                        <motion.p
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: 0.2 }}
-                            className="text-white/50 text-base md:text-lg max-w-xl leading-relaxed break-keep mx-auto md:mx-0"
+                        <p
+                            className="animate-rise text-white/50 text-base md:text-lg max-w-xl leading-relaxed break-keep mx-auto md:mx-0"
+                            style={{ animationDelay: "0.2s" }}
                         >
                             정기 세미나부터 네트워킹까지, 솔룩스만의 다양한 활동들을 확인해보세요.
-                        </motion.p>
+                        </p>
 
-                        <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.6, delay: 0.3 }}
-                            className="flex justify-center md:justify-start pt-2 lg:pt-0"
+                        <div
+                            className="animate-rise flex justify-center md:justify-start pt-2 lg:pt-0"
+                            style={{ animationDelay: "0.3s" }}
                         >
                             <Link
                                 href="https://solux.tistory.com/category"
@@ -73,7 +64,7 @@ export default function ActivitiesClient({ initialActivities }: ActivitiesClient
                                 더 많은 기록 보기
                                 <ArrowUpRight className="w-4 h-4 opacity-60 group-hover:opacity-100 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 transition-all duration-200" />
                             </Link>
-                        </motion.div>
+                        </div>
                     </div>
                 </div>
 
