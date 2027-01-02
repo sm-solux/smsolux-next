@@ -38,25 +38,18 @@ export default function RecruitClient({ initialFaqs, activeRecruitment }: Recrui
         <main className="min-h-screen bg-[#0F1012] text-white selection:bg-[#8CE0F4]/30 overflow-x-hidden">
             <div className="relative z-10 container mx-auto px-6 md:px-10 pt-32 pb-10 max-w-7xl">
                 <div className="mb-24 space-y-6 text-center md:text-left">
-                    <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
-                        className="text-4xl md:text-5xl font-black text-white mb-3 leading-tight tracking-tight"
-                    >
+                    <h1 className="animate-rise text-4xl md:text-5xl font-black text-white mb-3 leading-tight tracking-tight">
                         <span className="text-transparent bg-clip-text bg-primary">
                             Apply Now
                         </span>
-                    </motion.h1>
+                    </h1>
 
-                    <motion.p
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6, delay: 0.2 }}
-                        className="text-white/50 text-base md:text-lg max-w-xl leading-relaxed break-keep mx-auto md:mx-0"
+                    <p
+                        className="animate-rise text-white/50 text-base md:text-lg max-w-xl leading-relaxed break-keep mx-auto md:mx-0"
+                        style={{ animationDelay: "0.2s" }}
                     >
                         솔룩스의 다음 챕터를 함께 써 내려갈, 당신의 열정을 기다립니다.
-                    </motion.p>
+                    </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-36">
