@@ -11,6 +11,9 @@
  *   2. 넘치는 요소     뷰포트보다 넓은 개별 요소를 이름과 함께 보고한다.
  *   3. 콘솔 에러       로드 중 발생한 에러와 페이지 예외를 수집한다.
  *   4. 빈 화면         본문 텍스트가 거의 없으면 데이터 조회 실패로 본다.
+ *   5. 첫 화면 제목    외부 스크립트를 막고 열어도 제목이 보여야 한다. 제목이
+ *                      서버 HTML에서 투명하면 느린 회선에서 첫 화면이 비어
+ *                      보인다. 모바일 뷰포트에서만 확인한다.
  *
  * 스크린샷은 .ui-snapshots/ 에 남는다. 눈으로 볼 때 쓴다.
  *
@@ -131,6 +134,16 @@ const PROBE = `(() => {
   });
 })()`;
 
+// 외부 스크립트를 막은 상태에서 제목이 실제로 보이는지 잰다. 글자 수로는 투명한
+// 글자를 걸러낼 수 없고, 부모가 투명해도 안 보이므로 조상의 투명도까지 곱한다.
+const TITLE_PROBE = `(() => {
+  const h1 = document.querySelector('h1');
+  if (!h1) return null;
+  let opacity = 1;
+  for (let el = h1; el; el = el.parentElement) opacity *= Number(getComputedStyle(el).opacity);
+  return opacity;
+})()`;
+
 async function main() {
   const chrome = findChrome();
   console.log(`대상   ${baseUrl}`);
@@ -178,6 +191,7 @@ async function main() {
     const cdp = new Session(ws);
     await cdp.send('Page.enable');
     await cdp.send('Runtime.enable');
+    await cdp.send('Network.enable');
 
     let consoleErrors = [];
     cdp.on((msg) => {
@@ -189,25 +203,28 @@ async function main() {
       }
     });
 
+    const openPage = async (route, vp, settleMs) => {
+      await cdp.send('Emulation.setDeviceMetricsOverride', {
+        width: vp.width,
+        height: vp.height,
+        deviceScaleFactor: vp.scale,
+        mobile: vp.mobile,
+      });
+
+      const loaded = new Promise((resolve) => {
+        cdp.on((msg) => {
+          if (msg.method === 'Page.loadEventFired') resolve();
+        });
+      });
+      await cdp.send('Page.navigate', { url: new URL(route, baseUrl).href });
+      await Promise.race([loaded, new Promise((r) => setTimeout(r, 20_000))]);
+      await new Promise((r) => setTimeout(r, settleMs));
+    };
+
     for (const route of ROUTES) {
       for (const vp of VIEWPORTS) {
         consoleErrors = [];
-        await cdp.send('Emulation.setDeviceMetricsOverride', {
-          width: vp.width,
-          height: vp.height,
-          deviceScaleFactor: vp.scale,
-          mobile: vp.mobile,
-        });
-
-        const loaded = new Promise((resolve) => {
-          const off = (msg) => {
-            if (msg.method === 'Page.loadEventFired') resolve();
-          };
-          cdp.on(off);
-        });
-        await cdp.send('Page.navigate', { url: new URL(route, baseUrl).href });
-        await Promise.race([loaded, new Promise((r) => setTimeout(r, 20_000))]);
-        await new Promise((r) => setTimeout(r, 900)); // 폰트·이미지 안정화
+        await openPage(route, vp, 900); // 폰트·이미지 안정화
 
         const { result } = await cdp.send('Runtime.evaluate', {
           expression: PROBE,
@@ -241,6 +258,34 @@ async function main() {
           console.log(`OK    ${where}  ${report.textLength}자`);
         }
       }
+
+      // 스크립트를 기다렸다 재면 하이드레이션이 끝나 제목이 이미 보인다. 그래서
+      // 외부 스크립트를 막는다. JavaScript 자체를 끄면 스트리밍된 본문을 끼워 넣는
+      // 인라인 스크립트까지 멈추므로 파일 요청만 막는다.
+      const where = `${route} @ 스크립트 차단(${VIEWPORTS[0].width}px)`;
+      let opacity;
+      await cdp.send('Network.setBlockedURLs', { urls: ['*/_next/static/*.js*'] });
+      try {
+        await openPage(route, VIEWPORTS[0], 2000); // CSS 등장 애니메이션이 끝날 때까지
+        const { result } = await cdp.send('Runtime.evaluate', {
+          expression: TITLE_PROBE,
+          returnByValue: true,
+        });
+        opacity = result.value;
+      } finally {
+        await cdp.send('Network.setBlockedURLs', { urls: [] });
+      }
+
+      if (typeof opacity === 'number' && opacity >= 0.99) {
+        console.log(`OK    ${where}  제목 보임`);
+      } else {
+        const problem = typeof opacity === 'number'
+          ? `제목이 투명함(opacity ${opacity})`
+          : '제목(h1)이 없음';
+        failures.push(`${where}\n      ${problem}`);
+        console.log(`FAIL  ${where}`);
+        console.log(`      ${problem}`);
+      }
     }
   } finally {
     try { ws?.close(); } catch { /* 이미 닫힘 */ }
@@ -254,7 +299,7 @@ async function main() {
     console.log(`RESULT  실패 ${failures.length}건`);
     process.exit(1);
   }
-  console.log(`RESULT  통과 — ${ROUTES.length * VIEWPORTS.length}개 조합`);
+  console.log(`RESULT  통과 — ${ROUTES.length * (VIEWPORTS.length + 1)}개 조합`);
 }
 
 main().catch((err) => {
